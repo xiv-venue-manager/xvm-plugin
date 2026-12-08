@@ -39,13 +39,9 @@ public class ChangelogWindow : Window, IDisposable
 #else
     private static readonly ChangelogEntry[] Entries =
     [
-        new("v4.0.1", "November 2026", "A clearer Shifts tab, and a filter for services", IsCurrent: true,
+        new("v4.0.2", "December 2026", "My Shift fix for dotted time settings", IsCurrent: true,
         [
-            "Open event shifts show the event they belong to, and the open board only lists shifts for your roles.",
-            "Shifts are grouped by date, and your own shifts sit above the open ones on the Shifts tab.",
-            "Your roles refresh with the shift poll, so a role change made on the dashboard shows up without reloading the plugin.",
-            "A filter box on the Inventory tab and inside the Sales service dropdown. It matches the service name, the linked item and the category.",
-            "Fixed the Link button leaving the rest of the window greyed out while a link was in progress.",
+            "My Shift no longer stays empty on PCs whose regional settings write the time with dots, such as Finnish or Danish. The shift requests were being rejected by the server.",
         ]),
 
         new("Known limits", "November 2026", "Not working yet", IsCurrent: false,
@@ -53,6 +49,15 @@ public class ChangelogWindow : Window, IDisposable
             "The teleport button does not work for apartments, because Lifestream cannot be given an apartment address.",
             "Every chamber in an FC house counts as a different house, so chambers are not saved as venues.",
             "A patron who is still inside when the last staff member leaves stays shown as inside for a while.",
+        ]),
+
+        new("v4.0.1", "November 2026", "A clearer Shifts tab, and a filter for services", IsCurrent: false,
+        [
+            "Open event shifts show the event they belong to, and the open board only lists shifts for your roles.",
+            "Shifts are grouped by date, and your own shifts sit above the open ones on the Shifts tab.",
+            "Your roles refresh with the shift poll, so a role change made on the dashboard shows up without reloading the plugin.",
+            "A filter box on the Inventory tab and inside the Sales service dropdown. It matches the service name, the linked item and the category.",
+            "Fixed the Link button leaving the rest of the window greyed out while a link was in progress.",
         ]),
 
         new("v4.0.0", "November 2026", "A new way to link, and shifts you can clock into", IsCurrent: false,
