@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Text;
 using VenueManager;
@@ -29,6 +30,25 @@ public class XvmApiReadsTests
     private static readonly DateTime Now = new(2026, 10, 10, 12, 0, 0, DateTimeKind.Utc);
 
     private static XvmApiReads Reads(RoutedHandler handler) => new(new HttpClient(handler), "https://api.test/", "s3cret");
+
+    [Fact]
+    public async Task Shift_windows_use_colons_under_a_culture_whose_time_separator_is_a_dot()
+    {
+        var previous = CultureInfo.CurrentCulture;
+        CultureInfo.CurrentCulture = new CultureInfo("fi-FI");
+        try
+        {
+            Assert.Equal(".", CultureInfo.CurrentCulture.DateTimeFormat.TimeSeparator);
+            var handler = new RoutedHandler().On("/venues/v1/shifts", "[]").On("/venues/v1/event-shifts", "[]").On("/me/shifts", "[]");
+            await Reads(handler).GetShiftsAsync("v1", Now);
+            await Reads(handler).GetMyShiftsAsync(Now);
+            Assert.All(handler.Requests, r => Assert.Matches(@"T\d\d(:|%3A)\d\d(:|%3A)\d\dZ", r.PathAndQuery));
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = previous;
+        }
+    }
 
     [Fact]
     public async Task Venues_come_from_me_venues_with_the_bearer_secret()

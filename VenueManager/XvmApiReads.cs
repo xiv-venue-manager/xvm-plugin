@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -48,7 +49,7 @@ namespace VenueManager
 
     public async Task<ShiftsResponse> GetShiftsAsync(string venueId, DateTime now)
     {
-      var window = $"from={Uri.EscapeDataString((now - LookBack).ToString("yyyy-MM-ddTHH:mm:ssZ"))}&to={Uri.EscapeDataString((now + LookAhead).ToString("yyyy-MM-ddTHH:mm:ssZ"))}";
+      var window = $"from={Uri.EscapeDataString((now - LookBack).ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture))}&to={Uri.EscapeDataString((now + LookAhead).ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture))}";
       var mine = await GetAsync<List<XvmShift>>($"{Venue(venueId)}/shifts?{window}&mine=true") ?? new List<XvmShift>();
       var open = await GetAsync<List<XvmBoardShift>>($"{Venue(venueId)}/event-shifts?{window}&open_only=true") ?? new List<XvmBoardShift>();
       return XvmApiMapping.MapShifts(mine, open);
@@ -56,7 +57,7 @@ namespace VenueManager
 
     internal async Task<List<MyShift>> GetMyShiftsAsync(DateTime now)
     {
-      var window = $"from={Uri.EscapeDataString((now - TimeSpan.FromDays(1)).ToString("yyyy-MM-ddTHH:mm:ssZ"))}&to={Uri.EscapeDataString((now + TimeSpan.FromDays(1)).ToString("yyyy-MM-ddTHH:mm:ssZ"))}";
+      var window = $"from={Uri.EscapeDataString((now - TimeSpan.FromDays(1)).ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture))}&to={Uri.EscapeDataString((now + TimeSpan.FromDays(1)).ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture))}";
       return await GetAsync<List<MyShift>>($"/me/shifts?{window}") ?? new List<MyShift>();
     }
 

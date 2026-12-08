@@ -4,6 +4,9 @@ All notable changes to the XIV Venue Manager plugin are listed here, newest firs
 
 ## [Unreleased]
 
+### Fixed
+- My Shift no longer stays empty on PCs whose regional settings write the time with dots (such as Finnish or Danish). The shift requests were being rejected by the server.
+
 ## [4.0.1] - 2026-11-17
 
 ### Added
