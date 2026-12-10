@@ -1,6 +1,8 @@
 name: Publish Dev plugin
 
 on:
+  push:
+    branches: [master]
   workflow_dispatch:
 
 concurrency:
