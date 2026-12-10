@@ -57,6 +57,11 @@ namespace VenueManager
         .ToList();
     }
 
+    public static List<XvmService> SellableServices(IEnumerable<XvmService> services, string effectiveTier, IReadOnlyCollection<int>? positionIds) =>
+      effectiveTier is "owner" or "manager"
+        ? services.ToList()
+        : services.Where(s => s.PositionIds is { } granted && granted.Any(id => positionIds?.Contains(id) == true)).ToList();
+
     public static ServicesResponse MapServices(IEnumerable<XvmService> services, IEnumerable<XvmCategory> categories)
     {
       var names = categories.ToDictionary(c => c.Id, c => c.Name);

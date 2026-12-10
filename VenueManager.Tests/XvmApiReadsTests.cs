@@ -170,7 +170,8 @@ public class XvmApiReadsTests
     {
         var handler = new RoutedHandler()
             .On("/venues/v1/services/categories", "[{\"id\":2,\"name\":\"Drinks\",\"sort_order\":0}]")
-            .On("/venues/v1/services", "[{\"id\":11,\"name\":\"House Cocktail\",\"description\":null,\"price_minor\":1500,\"category_id\":2,\"inventory\":null}]");
+            .On("/me/venues", "[{\"venue\":{\"id\":\"v1\",\"name\":\"Lotus\",\"slug\":\"lotus\"},\"tier\":\"manager\",\"effective_tier\":\"manager\"}]")
+            .On("/venues/v1/services", "[{\"id\":11,\"name\":\"House Cocktail\",\"description\":null,\"price_minor\":1500,\"category_id\":2,\"inventory\":null,\"position_ids\":[]}]");
 
         var result = await Reads(handler).GetServicesAsync("v1");
 

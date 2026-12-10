@@ -52,7 +52,8 @@ namespace VenueManager
     [property: JsonPropertyName("description")] string? Description,
     [property: JsonPropertyName("price_minor")] int? PriceMinor,
     [property: JsonPropertyName("category_id")] int? CategoryId,
-    [property: JsonPropertyName("inventory")] XvmInventory? Inventory);
+    [property: JsonPropertyName("inventory")] XvmInventory? Inventory,
+    [property: JsonPropertyName("position_ids")] List<int>? PositionIds = null);
 
   internal sealed record XvmCategory(
     [property: JsonPropertyName("id")] int Id,

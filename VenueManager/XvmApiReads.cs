@@ -80,7 +80,10 @@ namespace VenueManager
 
     public async Task<ServicesResponse> GetServicesAsync(string venueId)
     {
-      var services = await GetAsync<List<XvmService>>($"{Venue(venueId)}/services") ?? new List<XvmService>();
+      var own = await MyVenueAsync(venueId);
+      if (own is null) return new ServicesResponse { Services = new List<Service>() };
+      var services = XvmApiMapping.SellableServices(
+        await GetAsync<List<XvmService>>($"{Venue(venueId)}/services") ?? new List<XvmService>(), own.EffectiveTier, own.PositionIds);
       var categories = await GetAsync<List<XvmCategory>>($"{Venue(venueId)}/services/categories") ?? new List<XvmCategory>();
       return XvmApiMapping.MapServices(services, categories);
     }

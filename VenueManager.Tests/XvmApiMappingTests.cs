@@ -141,6 +141,26 @@ public class XvmApiMappingTests
         Assert.Null(result.Services[1].LinkedItemId);
     }
 
+    [Theory]
+    [InlineData("owner", new int[0], new[] { 1, 2, 3 })]
+    [InlineData("manager", new int[0], new[] { 1, 2, 3 })]
+    [InlineData("staff", new[] { 1 }, new[] { 1 })]
+    [InlineData("staff", new[] { 1, 2 }, new[] { 1, 2 })]
+    [InlineData("staff", new int[0], new int[0])]
+    public void Staff_only_sell_services_granted_to_their_roles_and_managers_sell_everything(string tier, int[] mine, int[] expected)
+    {
+        var services = new[]
+        {
+            new XvmService(1, "Swamp Sour", null, 1, null, null, new List<int> { 1 }),
+            new XvmService(2, "Opening Set", null, 1, null, null, new List<int> { 2 }),
+            new XvmService(3, "Unassigned", null, 1, null, null, new List<int>()),
+        };
+
+        var result = XvmApiMapping.SellableServices(services, tier, mine);
+
+        Assert.Equal(expected, result.Select(s => s.Id));
+    }
+
     [Fact]
     public void Bans_use_an_empty_reason_when_none_was_given()
     {
