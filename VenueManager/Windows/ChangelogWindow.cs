@@ -39,7 +39,13 @@ public class ChangelogWindow : Window, IDisposable
 #else
     private static readonly ChangelogEntry[] Entries =
     [
-        new("v4.0.2", "December 2026", "My Shift fix for dotted time settings", IsCurrent: true,
+        new("v4.0.3", "December 2026", "Shift prompts for early and late seats", IsCurrent: true,
+        [
+            "Two seats of one position that overlap or touch, like an early and a late shift, now count as one shift. The shift ended prompt waits for the last one to end.",
+            "Staff only see the services their roles are granted. Owners and managers still see all of them.",
+        ]),
+
+        new("v4.0.2", "December 2026", "My Shift fix for dotted time settings", IsCurrent: false,
         [
             "My Shift no longer stays empty on PCs whose regional settings write the time with dots, such as Finnish or Danish. The shift requests were being rejected by the server.",
         ]),

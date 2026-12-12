@@ -4,8 +4,11 @@ All notable changes to the XIV Venue Manager plugin are listed here, newest firs
 
 ## [Unreleased]
 
+## [4.0.3] - 2026-12-12
+
 ### Fixed
-- Two seats of one position that overlap or touch, such as an early and a late shift, count as one stretch of work. The "shift ended" prompt waits for the last seat to end, and the second seat gets no "starting soon" or "shift started" prompt while you are clocked in.
+- Two seats of one position that overlap or touch, like an early and a late shift, now count as one shift. The shift ended prompt waits for the last one to end.
+- Staff only see the services their roles are granted. Owners and managers still see all of them.
 
 ## [4.0.2] - 2026-12-08
 
