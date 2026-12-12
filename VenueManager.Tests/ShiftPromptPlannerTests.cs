@@ -138,6 +138,91 @@ public class ShiftPromptPlannerTests
         Assert.Empty(Plan(new[] { Shift(1, "scheduled", 2, 120), Shift(1, "active", 200, -5, clockedIn: true) }, muted: muted));
     }
 
+    private static readonly DateTime Doors = new(2026, 12, 12, 18, 0, 0, DateTimeKind.Utc);
+
+    private static MyShift Seat(int id, string status, int startHour, int endHour, bool clockedIn = false, bool clockedOut = false, int position = 7) =>
+        new(id, "v1", status, Doors.AddHours(startHour - 18), Doors.AddHours(endHour - 18),
+            clockedIn ? Doors.AddHours(startHour - 18) : null,
+            clockedOut ? Doors.AddHours(endHour - 18) : null,
+            MembershipId: 1, EventId: 9, PositionId: position);
+
+    private static List<ShiftPrompt> PlanAt(int hour, int minute, params MyShift[] shifts) =>
+        ShiftPromptPlanner.Due(Doors.AddHours(hour - 18).AddMinutes(minute), shifts, new Dictionary<int, PromptMemory>(), new HashSet<int>());
+
+    [Fact]
+    public void An_early_seat_chained_to_a_late_one_is_not_asked_to_clock_out_at_its_own_end()
+    {
+        var early = Seat(1, "active", 18, 22, clockedIn: true);
+        var late = Seat(2, "active", 20, 24);
+        Assert.Empty(PlanAt(22, 0, early, late));
+        Assert.Empty(PlanAt(23, 45, early, late));
+    }
+
+    [Fact]
+    public void The_end_prompt_comes_at_the_end_of_the_whole_chain()
+    {
+        var early = Seat(1, "active", 18, 22, clockedIn: true);
+        var late = Seat(2, "active", 20, 24);
+        Assert.Equal(new ShiftPrompt(1, "v1", PromptKind.End), Assert.Single(PlanAt(24, 0, early, late)));
+    }
+
+    [Fact]
+    public void A_seat_that_only_touches_the_next_one_chains_to_it()
+    {
+        var first = Seat(1, "active", 18, 20, clockedIn: true);
+        var second = Seat(2, "active", 20, 24);
+        Assert.Empty(PlanAt(21, 0, first, second));
+    }
+
+    [Fact]
+    public void A_gap_between_seats_breaks_the_chain()
+    {
+        var first = Seat(1, "active", 18, 20, clockedIn: true);
+        var second = Seat(2, "scheduled", 21, 24);
+        Assert.Equal(PromptKind.End, Assert.Single(PlanAt(20, 5, first, second)).Kind);
+    }
+
+    [Fact]
+    public void A_different_position_does_not_chain()
+    {
+        var early = Seat(1, "active", 18, 22, clockedIn: true);
+        var other = Seat(2, "scheduled", 20, 24, position: 8);
+        Assert.Equal(PromptKind.End, Assert.Single(PlanAt(22, 0, early, other), p => p.ShiftId == 1).Kind);
+    }
+
+    [Fact]
+    public void A_cancelled_later_seat_does_not_extend_the_end()
+    {
+        var early = Seat(1, "active", 18, 22, clockedIn: true);
+        var late = Seat(2, "cancelled", 20, 24);
+        Assert.Equal(PromptKind.End, Assert.Single(PlanAt(22, 0, early, late)).Kind);
+    }
+
+    [Fact]
+    public void A_late_seat_covered_by_an_open_earlier_clock_gets_no_heads_up_and_no_start_prompt()
+    {
+        var early = Seat(1, "active", 18, 22, clockedIn: true);
+        var late = Seat(2, "scheduled", 20, 24);
+        Assert.Empty(PlanAt(19, 40, early, late));
+        Assert.Empty(PlanAt(20, 5, early, late));
+    }
+
+    [Fact]
+    public void A_late_seat_gets_its_start_prompt_once_the_earlier_clock_is_closed()
+    {
+        var early = Seat(1, "completed", 18, 22, clockedIn: true, clockedOut: true);
+        var late = Seat(2, "scheduled", 20, 24);
+        Assert.Equal(new ShiftPrompt(2, "v1", PromptKind.Start), Assert.Single(PlanAt(22, 5, early, late)));
+    }
+
+    [Fact]
+    public void A_late_seat_with_nothing_clocked_before_it_is_prompted_as_usual()
+    {
+        var early = Seat(1, "scheduled", 18, 22);
+        var late = Seat(2, "scheduled", 20, 24);
+        Assert.Equal(new[] { 1, 2 }, PlanAt(20, 5, early, late).Select(p => p.ShiftId));
+    }
+
     [Fact]
     public void Shifts_at_different_venues_each_get_their_own_prompt()
     {
